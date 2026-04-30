@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getSupabase } from '../lib/supabase';
 import { motion, AnimatePresence } from 'motion/react';
-import { LogIn, Search, Loader2, Database, UserCog, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { LogIn, Search, Loader2, Database, UserCog, ArrowLeft, CheckCircle2, Trash2 } from 'lucide-react';
 import { BRANCH_NAMES } from '../data/testData';
 
 interface TestResult {
@@ -71,6 +71,23 @@ export default function AdminDashboard({ onBack }: AdminDashboardProps) {
       setResults(prev => prev.map(r => r.id === id ? { ...r, approved: true } : r));
     } catch (err: any) {
       alert('Error al aprobar: ' + (err.message || String(err)));
+    }
+  };
+
+  const deleteResult = async (id: number) => {
+    if (!confirm('¿Estás seguro de que deseas eliminar este resultado permanentemente?')) return;
+    
+    try {
+      const supabase = getSupabase();
+      const { error } = await supabase
+        .from('test_results')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+      setResults(prev => prev.filter(r => r.id !== id));
+    } catch (err: any) {
+      alert('Error al eliminar: ' + (err.message || String(err)));
     }
   };
 
@@ -233,20 +250,29 @@ export default function AdminDashboard({ onBack }: AdminDashboardProps) {
                         ))}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      {!row.approved ? (
+                    <td className="px-6 py-4">
+                      <div className="flex items-center justify-end gap-3">
+                        {!row.approved ? (
+                          <button 
+                            onClick={() => approveTest(row.id)}
+                            className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl shadow-lg shadow-green-100 transition-all"
+                          >
+                            Aceptar
+                          </button>
+                        ) : (
+                          <span className="text-green-600 flex items-center gap-1 text-xs font-bold">
+                            <CheckCircle2 size={14} />
+                            Aprobado
+                          </span>
+                        )}
                         <button 
-                          onClick={() => approveTest(row.id)}
-                          className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl shadow-lg shadow-green-100 transition-all"
+                          onClick={() => deleteResult(row.id)}
+                          className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                          title="Eliminar registro"
                         >
-                          Aceptar
+                          <Trash2 size={16} />
                         </button>
-                      ) : (
-                        <span className="text-green-600 flex items-center justify-end gap-1 text-xs font-bold">
-                          <CheckCircle2 size={14} />
-                          Aprobado
-                        </span>
-                      )}
+                      </div>
                     </td>
                   </tr>
                 ))

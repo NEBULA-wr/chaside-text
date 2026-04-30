@@ -1,0 +1,6 @@
+{
+  "name": "CHASIDE: Test de Orientación Vocacional",
+  "description": "Herramienta completa para la aplicación y gestión del test vocacional CHASIDE, con panel administrativo y base de datos Supabase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
